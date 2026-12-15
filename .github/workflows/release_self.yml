@@ -8,9 +8,9 @@ on:
     inputs:
       version:
         type: string
-        description: 'release tags(Default: v0.4.30)'
+        description: 'release tags(Default: v0.4.40)'
         required: true
-        default: 'v0.4.30'
+        default: 'v0.4.40'
 
 jobs:
   prepare-ui:
