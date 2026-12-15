@@ -7,7 +7,7 @@ import {
   IconBox,
   IconCertificate,
   IconCirclePlus,
-  IconConfetti,
+ // IconConfetti,
   IconExternalLink,
   IconHexagonLetterX,
   IconHistory,
@@ -221,7 +221,7 @@ const Shortcuts = ({ className, style }: { className?: string; style?: React.CSS
 
   const { t } = useTranslation();
 
-  const { hasUpdate } = useVersionChecker();
+  // const { hasUpdate } = useVersionChecker();
 
   return (
     <div className={className} style={style}>
