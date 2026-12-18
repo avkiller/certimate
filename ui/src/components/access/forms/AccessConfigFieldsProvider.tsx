@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { ACCESS_PROVIDERS, type AccessProviderType } from "@/domain/provider";
 
