@@ -30,6 +30,7 @@ clean:
 lint-go:
 	go test -mod=readonly ./.github/scripts/golint
 	go run -mod=readonly ./.github/scripts/golint
+
 # 帮助信息
 help:
 	@echo "Usage:"
