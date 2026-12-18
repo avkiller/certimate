@@ -162,7 +162,7 @@ jobs:
         env:
           CGO_ENABLED: 0
           GOOS: windows
-	  GOEXPERIMENT: nodwarf5
+          GOEXPERIMENT: nodwarf5
           VERSION: ${{ inputs.version }}
         run: |
           mkdir -p dist/windows
@@ -176,7 +176,7 @@ jobs:
           done
 
       - name: Upload Windows binaries
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: windows-binaries
           path: dist/windows/
