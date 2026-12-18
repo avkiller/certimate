@@ -31,7 +31,7 @@ func NewClient(config *Config) (*Client, error) {
 			conns[i].Close()
 		}
 
-		return nil, fmt.Errorf("ssh: %w", err)
+		return nil, err
 	}
 
 	return &Client{conns: conns, clis: clis}, nil
@@ -124,7 +124,7 @@ func createConnsAndSshClients(config *Config) (conns []net.Conn, clis []*ssh.Cli
 	// 创建 SSH 客户端
 	targetCli, err := createSshClientWithConn(&config.ServerConfig, targetConn)
 	if err != nil {
-		return nil, nil, fmt.Errorf("ssh: failed to create SSH client: %w", err)
+		return conns, clis, err
 	}
 
 	clis = append(clis, targetCli)
@@ -206,11 +206,11 @@ func createSshClientWithConn(config *ServerConfig, conn net.Conn) (*ssh.Client, 
 	}
 
 	addr := resolveAddr(config.Host, config.Port)
-	sshConn, chans, reqs, err := ssh.NewClientConn(conn, addr, &ssh.ClientConfig{
-		User:            config.Username,
-		Auth:            authMethods,
-		HostKeyCallback: ssh.InsecureIgnoreHostKey(),
-	})
+	clientConfig := &ssh.ClientConfig{User: config.Username, Auth: authMethods}
+	if err := config.configureHostKey(clientConfig); err != nil {
+		return nil, fmt.Errorf("ssh: %s: %w", addr, err)
+	}
+	sshConn, chans, reqs, err := ssh.NewClientConn(conn, addr, clientConfig)
 	if err != nil {
 		return nil, err
 	}

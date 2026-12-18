@@ -49,3 +49,11 @@ func Write(path string, data []byte) error {
 func WriteString(path string, content string) error {
 	return Write(path, []byte(content))
 }
+
+// WritePrivate 写入私密数据，新文件权限为 0600，已有文件保留原权限。
+func WritePrivate(path string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	return os.WriteFile(path, data, 0o600)
+}

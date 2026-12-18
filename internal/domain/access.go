@@ -71,6 +71,11 @@ type AccessConfigForAliyun struct {
 	ResourceGroupId string `json:"resourceGroupId,omitempty"`
 }
 
+type AccessConfigForAnyns struct {
+	AuthMethod string `json:"authMethod,omitempty"`
+	ApiToken   string `json:"apiToken"`
+}
+
 type AccessConfigForAPISIX struct {
 	ServerUrl                string `json:"serverUrl"`
 	ApiKey                   string `json:"apiKey"`
@@ -320,8 +325,10 @@ type AccessConfigForGname struct {
 }
 
 type AccessConfigForGoDaddy struct {
-	ApiKey    string `json:"apiKey"`
-	ApiSecret string `json:"apiSecret"`
+	AuthMethod          string `json:"authMethod"`
+	ApiKey              string `json:"apiKey,omitempty"`
+	ApiSecret           string `json:"apiSecret,omitempty"`
+	PersonalAccessToken string `json:"personalAccessToken,omitempty"`
 }
 
 type AccessConfigForGoEdge struct {
@@ -607,25 +614,22 @@ type AccessConfigForSpaceship struct {
 	ApiSecret string `json:"apiSecret"`
 }
 
+type SSHServerConfig struct {
+	Host                string `json:"host"`
+	Port                int32  `json:"port"`
+	AuthMethod          string `json:"authMethod"`
+	Username            string `json:"username"`
+	Password            string `json:"password,omitempty"`
+	Key                 string `json:"key,omitempty"`
+	KeyPassphrase       string `json:"keyPassphrase,omitempty"`
+	KeyCertificate      string `json:"keyCertificate,omitempty"`
+	HostKeyVerification string `json:"hostKeyVerification,omitempty"`
+	HostPublicKey       string `json:"hostPublicKey,omitempty"`
+}
+
 type AccessConfigForSSH struct {
-	Host           string `json:"host"`
-	Port           int32  `json:"port"`
-	AuthMethod     string `json:"authMethod"`
-	Username       string `json:"username"`
-	Password       string `json:"password,omitempty"`
-	Key            string `json:"key,omitempty"`
-	KeyPassphrase  string `json:"keyPassphrase,omitempty"`
-	KeyCertificate string `json:"keyCertificate,omitempty"`
-	JumpServers    []struct {
-		Host           string `json:"host"`
-		Port           int32  `json:"port"`
-		AuthMethod     string `json:"authMethod"`
-		Username       string `json:"username"`
-		Password       string `json:"password,omitempty"`
-		Key            string `json:"key,omitempty"`
-		KeyPassphrase  string `json:"keyPassphrase,omitempty"`
-		KeyCertificate string `json:"keyCertificate,omitempty"`
-	} `json:"jumpServers,omitempty"`
+	SSHServerConfig `json:",squash"`
+	JumpServers     []SSHServerConfig `json:"jumpServers,omitempty"`
 }
 
 type AccessConfigForSSLCom struct {

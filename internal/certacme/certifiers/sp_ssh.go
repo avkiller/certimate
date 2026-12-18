@@ -19,27 +19,31 @@ func init() {
 		jumpServers := make([]chlgimpl.ServerConfig, len(credentials.JumpServers))
 		for i, jumpServer := range credentials.JumpServers {
 			jumpServers[i] = chlgimpl.ServerConfig{
-				SshHost:           jumpServer.Host,
-				SshPort:           jumpServer.Port,
-				SshAuthMethod:     jumpServer.AuthMethod,
-				SshUsername:       jumpServer.Username,
-				SshPassword:       jumpServer.Password,
-				SshKey:            jumpServer.Key,
-				SshKeyPassphrase:  jumpServer.KeyPassphrase,
-				SshKeyCertificate: jumpServer.KeyCertificate,
+				SshHost:                jumpServer.Host,
+				SshHostKeyVerification: jumpServer.HostKeyVerification,
+				SshHostPublicKey:       jumpServer.HostPublicKey,
+				SshPort:                jumpServer.Port,
+				SshAuthMethod:          jumpServer.AuthMethod,
+				SshUsername:            jumpServer.Username,
+				SshPassword:            jumpServer.Password,
+				SshKey:                 jumpServer.Key,
+				SshKeyPassphrase:       jumpServer.KeyPassphrase,
+				SshKeyCertificate:      jumpServer.KeyCertificate,
 			}
 		}
 
 		provider, err := chlgimpl.NewChallenger(&chlgimpl.ChallengerConfig{
 			ServerConfig: chlgimpl.ServerConfig{
-				SshHost:           credentials.Host,
-				SshPort:           credentials.Port,
-				SshAuthMethod:     credentials.AuthMethod,
-				SshUsername:       credentials.Username,
-				SshPassword:       credentials.Password,
-				SshKey:            credentials.Key,
-				SshKeyPassphrase:  credentials.KeyPassphrase,
-				SshKeyCertificate: credentials.KeyCertificate,
+				SshHost:                credentials.Host,
+				SshHostKeyVerification: credentials.HostKeyVerification,
+				SshHostPublicKey:       credentials.HostPublicKey,
+				SshPort:                credentials.Port,
+				SshAuthMethod:          credentials.AuthMethod,
+				SshUsername:            credentials.Username,
+				SshPassword:            credentials.Password,
+				SshKey:                 credentials.Key,
+				SshKeyPassphrase:       credentials.KeyPassphrase,
+				SshKeyCertificate:      credentials.KeyCertificate,
 			},
 			JumpServers: jumpServers,
 			UseSCP:      xmaps.GetBool(options.ProviderExtendedConfig, "useSCP"),

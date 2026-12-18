@@ -212,6 +212,20 @@
       "placeholder": "请输入阿里云资源组 ID",
       "tooltip": "这是什么？请参阅 <a href=\"https://help.aliyun.com/zh/resource-management/resource-group/product-overview\" target=\"_blank\">https://help.aliyun.com/zh/resource-management/resource-group/product-overview</a>"
     },
+    "anyns_auth_method": {
+      "label": "AnyNS API 认证方式",
+      "placeholder": "请选择 AnyNS API 认证方式",
+      "option": {
+        "acmetoken": {
+          "label": "ACME API 令牌"
+        }
+      }
+    },
+    "anyns_api_token": {
+      "label": "AnyNS API 令牌",
+      "placeholder": "请输入 AnyNS API 令牌",
+      "tooltip": "这是什么？请参阅 <a href=\"https://anyns.io/docs/api\" target=\"_blank\">https://anyns.io/docs/api</a>"
+    },
     "apisix_server_url": {
       "label": "APISIX 服务地址",
       "placeholder": "请输入 APISIX 服务地址"
@@ -260,7 +274,7 @@
     "axisnow_api_token": {
       "label": "AxisNow API 令牌",
       "placeholder": "请输入 AxisNow API 令牌",
-      "tooltip": "这是什么？请参阅 <a href=\"https://www.axisnow.io/zh/docs/edge/tenant/api-tokens\" target=\"_blank\">https://www.axisnow.io/zh/docs/edge/tenant/api-tokens</a>"
+      "tooltip": "这是什么？请参阅 <a href=\"https://www.axisnow.io/zh/docs/edge/api\" target=\"_blank\">https://www.axisnow.io/zh/docs/edge/api</a>"
     },
     "azure_tenant_id": {
       "label": "Azure 租户 ID",
@@ -734,6 +748,18 @@
       "placeholder": "请输入 GNAME AppKey",
       "tooltip": "这是什么？请参阅 <a href=\"https://www.gname.com/user#/dealer_api\" target=\"_blank\">https://www.gname.com/user#/dealer_api</a>"
     },
+    "godaddy_auth_method": {
+      "label": "GoDaddy API 认证方式",
+      "placeholder": "请选择 GoDaddy API 认证方式",
+      "option": {
+        "apikey": {
+          "label": "API Key"
+        },
+        "pat": {
+          "label": "Personal Access Token"
+        }
+      }
+    },
     "godaddy_api_key": {
       "label": "GoDaddy API Key",
       "placeholder": "请输入 GoDaddy API Key",
@@ -743,6 +769,11 @@
       "label": "GoDaddy API Secret",
       "placeholder": "请输入 GoDaddy API Secret",
       "tooltip": "这是什么？请参阅 <a href=\"https://developer.godaddy.com/\" target=\"_blank\">https://developer.godaddy.com/</a>"
+    },
+    "godaddy_personal_access_token": {
+      "label": "GoDaddy Personal Access Token",
+      "placeholder": "请输入 GoDaddy Personal Access Token",
+      "tooltip": "请参阅 <a href=\"https://developer.godaddy.com/en/personal-access-token\" target=\"_blank\">https://developer.godaddy.com/en/personal-access-token</a>"
     },
     "goedge_server_url": {
       "label": "GoEdge 服务地址",
@@ -949,7 +980,7 @@
       "tooltip": "这是什么？请参阅 <a href=\"https://app.luadns.com/api_keys\" target=\"_blank\">https://app.luadns.com/api_keys</a>"
     },
     "litessl_eab": {
-      "guide": "点击下方链接了解如何获取 LiteSSL EAB：<br><a href=\"https://freessl.cn/automation/eab-manager\" target=\"_blank\">https://freessl.cn/automation/eab-manager</a>"
+      "guide": "点击下方链接了解如何获取 LiteSSL EAB：<br><a href=\"https://litessl.com/en/console/acme-accounts\" target=\"_blank\">https://litessl.com/en/console/acme-accounts</a>"
     },
     "matrix_server_url": {
       "label": "Matrix 服务地址",
@@ -1421,6 +1452,17 @@
     "ssh_port": {
       "label": "服务器端口",
       "placeholder": "请输入服务器端口"
+    },
+    "ssh_host_key_verification": {
+      "label": "主机密钥验证",
+      "strict": "严格验证",
+      "none": "不验证",
+      "warning": "不验证主机公钥时，无法确认服务器身份。"
+    },
+    "ssh_host_public_key": {
+      "label": "SSH 主机公钥",
+      "help": "请从可信的服务器控制台复制一行 OpenSSH 主机公钥。例如，运行",
+      "invalid": "请输入一行完整的 OpenSSH 主机公钥"
     },
     "ssh_auth_method": {
       "label": "认证方式",
