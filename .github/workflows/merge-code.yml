@@ -73,12 +73,14 @@ jobs:
 
           # 3. 切回 main 并执行 --no-ff 合并
           git checkout main
+          echo "check status ."
           git status --short
           git merge --no-ff certimate-go-main -m "Merge branch 'certimate-go-main'"
 
           # 4. 推送到 origin main（dry_run 开启时跳过）
           if [ "$DRY_RUN" = "true" ]; then
             echo "Dry run enabled; skipping git push origin main."
+            echo "check status ."
             git status --short
             git diff --stat origin/main..HEAD
             git show --stat --oneline HEAD
