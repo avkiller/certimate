@@ -1,16 +1,13 @@
-name: Auto Merge Upstream Files
+name: Sync certimate-go/certimate main
 
 on:
   workflow_dispatch:
     inputs:
-      upstream_ref:
-        description: "上游分支或 tag（例如 upstream/main 或 origin/main）"
-        required: true
-        default: "upstream/main"
-      target_branch:
-        description: "当前仓库要合入的目标分支"
-        required: true
-        default: "main"
+      dry_run:
+        description: "仅模拟合并并检查冲突，不推送到 origin/main"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -19,10 +16,10 @@ jobs:
   merge-upstream:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout target repository
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target_branch }}
+          ref: main
           fetch-depth: 0
 
       - name: Configure git user
@@ -30,49 +27,58 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Add upstream remote if needed
-        run: |
-          if ! git remote get-url upstream >/dev/null 2>&1; then
-            # 如果是 fork 同步，把 UPSTREAM_REPO_URL 替换为上游仓库地址，或改用同一仓库的分支
-            echo "No upstream remote; using origin"
-          else
-            git fetch upstream --prune
-          fi
-
-      - name: Merge upstream with auto-theirs on target files
+      - name: Merge upstream using official command flow
         env:
-          UPSTREAM_REF: ${{ inputs.upstream_ref }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          set -e
+          set -euo pipefail
+
           TARGET_FILES=(
             "ui/src/components/access/forms/AccessConfigFieldsProvider.tsx"
             "ui/src/components/workflow/designer/forms/BizDeployNodeConfigFieldsProvider.tsx"
             "ui/src/domain/provider.ts"
           )
 
-          if git merge --no-commit --no-ff "$UPSTREAM_REF"; then
-            echo "Merge succeeded without conflicts."
-            git commit -m "chore: merge ${UPSTREAM_REF}" || true
+          # 1. 等价于 git checkout -b certimate-go-main main（用 -B 避免重跑时报分支已存在）
+          git checkout -B certimate-go-main main
+
+          # 2. 拉取并合并上游 main（不自动提交，方便处理冲突）
+          if git pull --no-commit --no-ff https://github.com/certimate-go/certimate.git main; then
+            echo "No conflicts during git pull."
+          else
+            echo "Conflicts detected, resolving specified files with upstream (--theirs)..."
+            for f in "${TARGET_FILES[@]}"; do
+              if git ls-files --unmerged -- "$f" | grep -q .; then
+                echo "Using upstream version for: $f"
+                git checkout --theirs -- "$f"
+                git add -- "$f"
+              fi
+            done
+
+            # 若还有其他未确认的冲突文件，直接中断防止误合并
+            if git diff --name-only --diff-filter=U | grep -q .; then
+              echo "Unresolved conflicts remain in other files:"
+              git diff --name-only --diff-filter=U
+              exit 1
+            fi
+          fi
+
+          # 如果有待提交的合并内容则提交（避免上游无新提交时 commit 报错）
+          if [ -f .git/MERGE_HEAD ]; then
+            git commit -m "chore: merge certimate-go/certimate main (auto-theirs for provider files)"
+          else
+            echo "Already up to date with upstream."
             exit 0
           fi
 
-          # 只对指定文件强制采用上游（MERGE_HEAD）版本
-          for f in "${TARGET_FILES[@]}"; do
-            if git ls-files --unmerged -- "$f" | grep -q .; then
-              echo "Resolving conflict with upstream version: $f"
-              git checkout --theirs -- "$f"
-              git add -- "$f"
-            fi
-          done
+          # 3. 切回 main 并执行 --no-ff 合并
+          git checkout main
+          git merge --no-ff certimate-go-main -m "Merge branch 'certimate-go-main'"
 
-          # 检查是否还有未解决的冲突
-          if git diff --name-only --diff-filter=U | grep -q .; then
-            echo "Remaining unresolved conflicts:"
-            git diff --name-only --diff-filter=U
-            exit 1
+          # 4. 推送到 origin main（dry_run 开启时跳过）
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run enabled; skipping git push origin main."
+            git log -n 3 --oneline --graph
+          else
+            git push origin main
           fi
-
-          git commit -m "chore: merge ${UPSTREAM_REF} (auto-theirs for provider files)"
-
-      - name: Push merged branch
-        run: git push origin "HEAD:${{ inputs.target_branch }}"
