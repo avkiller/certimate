@@ -1,0 +1,78 @@
+name: Auto Merge Upstream Files
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "上游分支或 tag（例如 upstream/main 或 origin/main）"
+        required: true
+        default: "upstream/main"
+      target_branch:
+        description: "当前仓库要合入的目标分支"
+        required: true
+        default: "main"
+
+permissions:
+  contents: write
+
+jobs:
+  merge-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_branch }}
+          fetch-depth: 0
+
+      - name: Configure git user
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Add upstream remote if needed
+        run: |
+          if ! git remote get-url upstream >/dev/null 2>&1; then
+            # 如果是 fork 同步，把 UPSTREAM_REPO_URL 替换为上游仓库地址，或改用同一仓库的分支
+            echo "No upstream remote; using origin"
+          else
+            git fetch upstream --prune
+          fi
+
+      - name: Merge upstream with auto-theirs on target files
+        env:
+          UPSTREAM_REF: ${{ inputs.upstream_ref }}
+        run: |
+          set -e
+          TARGET_FILES=(
+            "ui/src/components/access/forms/AccessConfigFieldsProvider.tsx"
+            "ui/src/components/workflow/designer/forms/BizDeployNodeConfigFieldsProvider.tsx"
+            "ui/src/domain/provider.ts"
+          )
+
+          if git merge --no-commit --no-ff "$UPSTREAM_REF"; then
+            echo "Merge succeeded without conflicts."
+            git commit -m "chore: merge ${UPSTREAM_REF}" || true
+            exit 0
+          fi
+
+          # 只对指定文件强制采用上游（MERGE_HEAD）版本
+          for f in "${TARGET_FILES[@]}"; do
+            if git ls-files --unmerged -- "$f" | grep -q .; then
+              echo "Resolving conflict with upstream version: $f"
+              git checkout --theirs -- "$f"
+              git add -- "$f"
+            fi
+          done
+
+          # 检查是否还有未解决的冲突
+          if git diff --name-only --diff-filter=U | grep -q .; then
+            echo "Remaining unresolved conflicts:"
+            git diff --name-only --diff-filter=U
+            exit 1
+          fi
+
+          git commit -m "chore: merge ${UPSTREAM_REF} (auto-theirs for provider files)"
+
+      - name: Push merged branch
+        run: git push origin "HEAD:${{ inputs.target_branch }}"
