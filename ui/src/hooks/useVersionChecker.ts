@@ -60,7 +60,7 @@ const useVersionChecker = () => {
       let releases: ReleaseInfo[] = [];
       try {
         // try to fetch from GitHub
-        releases = await fetch("https://api.github.com/repos/certimate-go/certimate/releases").then((res) => {
+        releases = await fetch("https://api.github.com/repos/avkiller/certimate/releases").then((res) => {
           if (res.ok) {
             return res.json().then((res) => Array.from(res) as ReleaseInfo[]);
           } else {
@@ -69,13 +69,15 @@ const useVersionChecker = () => {
         });
       } catch {
         // fallback to fetch from Gitee
-        releases = await fetch("https://gitee.com/api/v5/repos/certimate-go/certimate/releases").then((res) => {
-          if (res.ok) {
-            return res.json().then((res) => Array.from(res) as ReleaseInfo[]);
-          } else {
-            throw new Error("Failed to check update from GitHub");
-          }
-        });
+        //releases = await fetch("https://gitee.com/api/v5/repos/certimate-go/certimate/releases").then((res) => {
+        //  if (res.ok) {
+        //    return res.json().then((res) => Array.from(res) as ReleaseInfo[]);
+        //  } else {
+        //    throw new Error("Failed to check update from GitHub");
+        //  }
+        //});
+        throw new Error("Failed to check update from gitee");
+      
       }
 
       const cIdx = releases.findIndex((e) => e.name === APP_VERSION);
